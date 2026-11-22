@@ -214,4 +214,19 @@
 
   # Power management - essential for desktop
   services.upower.enable = true;
+
+  # Default General MIDI SoundFont for Wine's DirectMusic.
+  #
+  # Wine's dmloader looks for a host SoundFont at
+  # /usr/share/sounds/sf2/default-GM.sf2 (dlls/dmloader/loader.c,
+  # system_default_gm_paths[]); only if that is absent does it fall back to a
+  # missing C:\windows\system32\drivers\gm.dls. Without any default collection
+  # dmsynth has no instruments, and Wolf RPG Editor titles (An Obedient
+  # Childhood Friend) spend 30-60 s reaching their title screen. Nixpkgs has no
+  # Microsoft/Roland gm.dls, but it does ship GM SoundFonts, so point Wine at
+  # FluidR3 (already in the closure via lutris). Ignore the
+  # "dmusic:wave_create_from_soundfont Stereo sample not supported" fixmes.
+  systemd.tmpfiles.rules = [
+    "L+ /usr/share/sounds/sf2/default-GM.sf2 - - - - ${pkgs.soundfont-fluid}/share/soundfonts/FluidR3_GM2-2.sf2"
+  ];
 }
