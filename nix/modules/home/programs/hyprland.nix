@@ -313,6 +313,17 @@ in
       -- Tiling
       hl.window_rule({ match = { class = [[^dev\.warp\.Warp$]] }, tile = true })
 
+      -- WOLF RPG Editor (An Obedient Childhood Friend Is Easily Cucked): the
+      -- soft renderer draws a fixed 640x480 picture and never scales it, and
+      -- tiling the window to the full monitor also starves the per-frame input
+      -- poll (~26 GetDeviceState/s tiled vs ~700/s when floated), so short
+      -- key taps get dropped and the menu looks unresponsive. Wine gives the
+      -- window a natural ~640x480 size, so just float + centre it.
+      hl.window_rule({
+        match = { class = [[^game\.exe$]] },
+        float = true, center = true,
+      })
+
       -- Picture-in-Picture
       hl.window_rule({
         match = { title = [[^([Pp]icture[-\s]?[Ii]n[-\s]?[Pp]icture)(.*)$]] },
