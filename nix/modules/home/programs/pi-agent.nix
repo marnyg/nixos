@@ -91,6 +91,10 @@ let
     ];
     defaultThinkingLevel = "high";
     hideThinkingBlock = false;
+    # Keep the prompt cache warm between runs too, not only while a run
+    # is streaming. Default from pi 1.7; pinned so it also holds on
+    # older pi (default "streaming") and survives default changes.
+    cacheWarming = "idle";
     # Cost-visibility notices. `notices.*` needs pi >= 1.7; older pi
     # ignores it (there the single `showCacheMissNotices` covers all).
     notices = {
