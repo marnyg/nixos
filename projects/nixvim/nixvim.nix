@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, lib, config, ... }: {
   options = { };
 
   imports = [ ./langs ./lsp.nix ./treesitter.nix ./cmp.nix ];
@@ -76,6 +76,35 @@
       end
 
       local map = vim.keymap.set
+
+      -- Rex pane navigation: ctrl+h/j/k/l move between Neovim windows and
+      -- on into the neighbouring Rex pane. Rex's half is in
+      -- nix/modules/home/programs/rex/init.lua: it passes these keys through
+      -- when Neovim (or neorex) is the pane's program. Inside tmux,
+      -- vim-tmux-navigator keeps its own mappings.
+      if vim.env.REX_SESSION and not vim.env.TMUX then
+        vim.g.tmux_navigator_no_mappings = 1
+        -- the Rex app on macOS doesn't put rex on PATH
+        local rex = vim.fn.exepath('rex')
+        if rex == "" and vim.env.REX_BIN_DIR then rex = vim.env.REX_BIN_DIR .. '/rex' end
+        local function rex_focus(direction)
+          if rex == "" then return end
+          vim.system({
+            rex, 'api', 'call', 'session.focus_direction',
+            vim.json.encode({ session_id = vim.env.REX_SESSION, direction = direction, wrap = false }),
+          }, { text = true }, function() end)
+        end
+        for key, direction in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) do
+          map('n', '<C-' .. key .. '>', function()
+            -- under neorex every window is a Rex pane, and Rex knows where they are
+            if vim.g.neorex then return rex_focus(direction) end
+            local before = vim.api.nvim_get_current_win()
+            vim.cmd.wincmd(key)
+            if vim.api.nvim_get_current_win() == before then rex_focus(direction) end
+          end, { silent = true, desc = 'Focus the window or Rex pane to the ' .. direction })
+        end
+      end
+
       -- better indenting
       map("v", ">", ">gv", { noremap = true, silent = true })
       map("v", "<", "<gv", { noremap = true, silent = true })
@@ -208,6 +237,15 @@
       };
 
       image.enable = true;
+      # neorex runs Neovim headless, with no terminal on stdout. Every
+      # image.nvim backend throws at setup then, which aborted the rest of
+      # init.lua. Nothing could show an image there anyway, so skip it.
+      image.callSetup = false;
+      image.luaConfig.post = ''
+        if not vim.g.neorex then
+          require("image").setup(${lib.nixvim.toLuaObject config.plugins.image.settings})
+        end
+      '';
       image.settings = {
         max_height_window_percentage = 50;
         max_width_window_percentage = 50;

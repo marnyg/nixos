@@ -65,6 +65,8 @@
             "^com\\.mitchellh\\.ghostty"
             "^com\\.apple\\.Terminal"
             "^com\\.googlecode\\.iterm2"
+            # Rex: also keeps ctrl+l for pane navigation (modules.my.rex)
+            "^com\\.superlogical\\.rex"
           ];
           # Remap Ctrl to Cmd for a key, excluding terminals
           ctrlToCmd = key: {

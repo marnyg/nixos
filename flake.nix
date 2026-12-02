@@ -45,6 +45,21 @@
     rex.url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
 
+    # neorex: Rex-native Neovim frontend (Zig, built from source). Installed
+    # by modules.my.rex. Its zig-overlay input only feeds its dev shell.
+    neorex.url = "github:alexrlocke/neorex";
+    neorex.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Rex plugins, pinned as plain sources and loaded from the store by
+    # modules.my.rex (rex/init.lua); nothing is cloned into ~/.config/rex.
+    # rex-fzf-url: pick a URL from a pane's scrollback with fzf.
+    rex-fzf-url.url = "github:devert/rex-fzf-url";
+    rex-fzf-url.flake = false;
+    # tkmp: live markdown previewer (Rust, built by modules.my.rex) and the
+    # Lua that opens it from Rex, rex/tkmp.lua.
+    tkmp.url = "github:tfcace/tkmp";
+    tkmp.flake = false;
+
   };
 
   outputs = inputs:
