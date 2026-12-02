@@ -34,7 +34,15 @@ let
 
   # https://github.com/netbirdio/netbird/pull/5504
   # commit 1105d4a47faadb957e43e945837e1b7c879b0e4f, applies cleanly to v0.77.1
-  multiInstanceDnsPatch = ./patches/netbird-pr5504-macos-dns-per-interface.patch;
+  # The commit also edits docs/testing-privileged.md, which drifts between
+  # releases (hunk fails on v0.83.2) and has no effect on the build, so
+  # only the Go changes are applied.
+  multiInstanceDnsPatch = pkgs.runCommand "netbird-pr5504-macos-dns-per-interface.patch"
+    { nativeBuildInputs = [ pkgs.patchutils ]; }
+    ''
+      filterdiff -p1 -x 'docs/*' \
+        ${./patches/netbird-pr5504-macos-dns-per-interface.patch} > $out
+    '';
 
   patchedNetbird = pkgs.netbird.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ multiInstanceDnsPatch ];
