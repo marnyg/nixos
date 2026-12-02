@@ -91,6 +91,13 @@ let
     ];
     defaultThinkingLevel = "high";
     hideThinkingBlock = false;
+    # Cost-visibility notices. `notices.*` needs pi >= 1.7; older pi
+    # ignores it (there the single `showCacheMissNotices` covers all).
+    notices = {
+      cacheMisses = true;
+      cacheWarming = true;
+      compactionCosts = true;
+    };
   };
 
   keybindings = {
