@@ -77,6 +77,16 @@ in
   config = mkIf config.modules.my.git.enable {
     home.packages = [ git-bare-clone pkgs.git-credential-manager ];
 
+    # The global config (~/.config/git/config) is a read-only store symlink,
+    # so `git config --global` writes fail. Git Credential Manager does one
+    # after every Azure DevOps sign-in (credential.azrepos:org/<org>.username)
+    # and crashes on the failure. Git sends --global writes to ~/.gitconfig
+    # when that file exists and still reads both, so keep a writable one
+    # around for tool-written state. Its values override the ones set here.
+    home.activation.writableGitconfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      [ -e "$HOME/.gitconfig" ] || run touch "$HOME/.gitconfig"
+    '';
+
     # programs.git-credential-oauth.enable = true;
     programs.gh = {
       enable = true;
