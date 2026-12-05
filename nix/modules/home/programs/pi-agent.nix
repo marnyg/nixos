@@ -163,6 +163,23 @@ let
           cacheWrite = 12.5;
         };
       })
+      # Available through the work (Crayon Consulting, Claude Team) OAuth
+      # login. `GET /v1/models/claude-mythos-5-2` reports the same limits
+      # and capabilities as Fable 5.2 (1M ctx, 128K out, adaptive-only
+      # thinking, effort up to max), hence fableCommon.
+      (fableCommon // {
+        id = "claude-mythos-5-2";
+        name = "Claude Mythos 5.2";
+        # Pricing unknown (not in pi's catalog, nor OpenRouter's); left
+        # at 0 rather than guessed, so pi's cost readouts show $0 for
+        # this model. Fill in once published.
+        cost = {
+          input = 0;
+          output = 0;
+          cacheRead = 0;
+          cacheWrite = 0;
+        };
+      })
     ];
   };
 
