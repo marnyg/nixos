@@ -66,7 +66,17 @@
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
-  swapDevices = [{ device = "/dev/disk/by-uuid/13b1770c-0799-4bfa-b497-2f8a23903a01"; }];
+  # Encrypted with a fresh random key every boot (dm-crypt plain, then
+  # mkswap on the mapping), so what was swapped out is unreadable once the
+  # machine is off: pages of an open tomb, a browser, a password manager.
+  # `tomb` refuses to open beside plain swap. The partition is named by its
+  # GPT PARTUUID (nvme0n1p3) because nothing inside it survives a boot: no
+  # swap signature, so no filesystem UUID or label to find it by. No
+  # hibernation with this (there was none: no resume device).
+  swapDevices = [{
+    device = "/dev/disk/by-partuuid/48440fdd-23af-4818-92a0-29819fcacfc7";
+    randomEncryption.enable = true;
+  }];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
   # (the default) this is the recommended approach. When using systemd-networkd it's
