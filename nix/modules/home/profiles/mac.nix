@@ -39,7 +39,8 @@
   # tcp://syncthing.gw.mesh.internal:22000 on this device's utun
   # (services.talos-mesh). Static peer — no discovery, relays or NAT.
   # Folders by temperature: `notes` + `docs` here; `media` stays on the
-  # desktop + cluster. Declarative: this file is the truth for devices
+  # desktop + cluster. `drop` is a scratch folder on every device for
+  # ad-hoc file transfers. Declarative: this file is the truth for devices
   # and folders (override*), the GUI at 127.0.0.1:8384 is for status.
   # The cluster side names this device by its ID
   # (`syncthing --device-id`, state in ~/Library/Application Support/
@@ -56,6 +57,7 @@
       folders = {
         notes = { path = "${config.home.homeDirectory}/Sync/notes"; devices = [ "cluster" ]; };
         docs = { path = "${config.home.homeDirectory}/Sync/docs"; devices = [ "cluster" ]; };
+        drop = { path = "${config.home.homeDirectory}/Sync/drop"; devices = [ "cluster" ]; };
       };
       options = {
         globalAnnounceEnabled = false;

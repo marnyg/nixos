@@ -8,9 +8,11 @@
 # loopback-only.
 #
 # Folders are the sync set by temperature (ADR-0046): `notes` on every
-# device, `docs` and `media` on the desktop + cluster. They live on
-# the dedicated disk at /home/mar/sync (hosts/desktop/hardware.nix),
-# not on the NVMe home.
+# device, `docs` and `media` on the desktop + cluster. `drop` is the
+# odd one out: not part of the set, a scratch folder on every device
+# for moving a file from one to another (put it in, take it out).
+# They live on the dedicated disk at /home/mar/sync
+# (hosts/desktop/hardware.nix), not on the NVMe home.
 #
 # overrideDevices/overrideFolders: this file is the truth, the GUI is
 # read-only for devices and folders. The cluster side is configured in
@@ -42,6 +44,7 @@ with lib;
           notes = { path = "/home/mar/sync/notes"; devices = [ "cluster" ]; };
           docs = { path = "/home/mar/sync/docs"; devices = [ "cluster" ]; };
           media = { path = "/home/mar/sync/media"; devices = [ "cluster" ]; };
+          drop = { path = "/home/mar/sync/drop"; devices = [ "cluster" ]; };
         };
         options = {
           globalAnnounceEnabled = false;
