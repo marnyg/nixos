@@ -389,7 +389,11 @@ in
 
     # Sessionizer plugin config — mirrors the tmux-sessionizer script in
     # tmux.nix:
-    #   - same project roots (globs supported by the plugin)
+    #   - same project roots (globs supported by the plugin).
+    #     `~/disks/[!n]*` skips the nas1-transfer automount (and any
+    #     other disk named n*): globbing through it triggers a mount
+    #     attempt, and when nas1 is unreachable that blocks for seconds
+    #     per root and makes the plugin drop the whole pattern (ENODEV).
     #   - depth 4, git repos only
     #   - no [tabs]/[layout] => new workspaces open a plain shell,
     #     exactly like `tmux new-session` in the script
@@ -405,9 +409,9 @@ in
       [projects]
       roots = [
         "~/git",
-        "~/disks/*/git*",
-        "~/disks/*/archive",
-        "~/disks/*/etc/nixos",
+        "~/disks/[!n]*/git*",
+        "~/disks/[!n]*/archive",
+        "~/disks/[!n]*/etc/nixos",
       ]
       git_only = true
       depth = 4

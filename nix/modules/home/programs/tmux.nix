@@ -30,7 +30,10 @@ if [[ $# -eq 1 ]]; then
     selected=$1
 else
     # find folder with .git or .envrc in it
-    folders=$(( ${pkgs.findutils}/bin/find ~/git ~/disks/*/git* ~/disks/*/archive ~/disks/*/etc/nixos -mindepth 1 -maxdepth 4 -name '.git' -exec dirname {} \; 2>/dev/null ; ${pkgs.findutils}/bin/find ~/git ~/disks/*/git* ~/disks/*/archive ~/disks/*/etc/nixos -mindepth 1 -maxdepth 4 -type f -name '.envrc' -exec dirname {} \; 2>/dev/null ) | ${pkgs.coreutils}/bin/sort -u)
+    # ~/disks/[!n]* skips the nas1-transfer automount (and any other disk
+    # named n*): expanding a glob through it triggers a mount attempt,
+    # which blocks for seconds per pattern when nas1 is unreachable.
+    folders=$(( ${pkgs.findutils}/bin/find ~/git ~/disks/[!n]*/git* ~/disks/[!n]*/archive ~/disks/[!n]*/etc/nixos -mindepth 1 -maxdepth 4 -name '.git' -exec dirname {} \; 2>/dev/null ; ${pkgs.findutils}/bin/find ~/git ~/disks/[!n]*/git* ~/disks/[!n]*/archive ~/disks/[!n]*/etc/nixos -mindepth 1 -maxdepth 4 -type f -name '.envrc' -exec dirname {} \; 2>/dev/null ) | ${pkgs.coreutils}/bin/sort -u)
 
     active_sessions=$(tmux list-sessions -F '#{session_name}' 2>/dev/null || true)
 
