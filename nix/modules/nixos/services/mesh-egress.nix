@@ -146,7 +146,11 @@ let
 
   cli = pkgs.writeShellScriptBin "mesh-egress" ''
     case "''${1:-status}" in
-      on) sudo systemctl start mesh-egress ;;
+      on)
+        sudo systemctl start mesh-egress || exit
+        # Until the tunnel is up the guard refuses everything, at once.
+        tries=15
+        ;;
       off)
         sudo systemctl stop mesh-egress
         # Left behind on purpose if sing-box had crashed.
@@ -157,7 +161,11 @@ let
       *) echo "usage: mesh-egress [on|off|status]" >&2; exit 2 ;;
     esac
     echo "tunnel: $(systemctl is-active mesh-egress)"
-    ip=$(${getExe pkgs.curl} -s4 --max-time 10 https://1.1.1.1/cdn-cgi/trace | sed -n 's/^ip=//p')
+    for _ in $(seq "''${tries:-1}"); do
+      ip=$(${getExe pkgs.curl} -s4 --max-time 5 https://1.1.1.1/cdn-cgi/trace | sed -n 's/^ip=//p')
+      [ -n "$ip" ] && break
+      sleep 1
+    done
     echo "public address: ''${ip:-none (no way out)}"
   '';
 in
