@@ -66,11 +66,20 @@ let
     };
   };
 
+  exitVia = tag: {
+    type = "vless";
+    inherit tag uuid;
+    server = "${cfg.exit}.mesh.internal";
+    server_port = cfg.port;
+    domain_resolver = "mesh";
+    bind_interface = "talosmesh0";
+  };
+
   clientConfig = json.generate "mesh-egress.json" {
     log.level = "warn";
     dns = {
       servers = [
-        ({ tag = "exit"; detour = "exit"; } // cfg.dns)
+        ({ tag = "exit"; detour = "exit-dns"; } // cfg.dns)
         { tag = "mesh"; type = "udp"; server = "198.18.0.2"; bind_interface = "talosmesh0"; }
         { tag = "bootstrap"; type = "udp"; server = cfg.bootstrapDns; }
       ];
@@ -92,17 +101,14 @@ let
       route_exclude_address = [ "198.18.0.0/15" ];
       # exclude_uid is added at start: the uid is allocated on the host.
     }];
+    # Flows sharing a connection queue behind each other: on a slow network
+    # a download holds seconds of data. So names get a connection of their
+    # own, and flows share one only when 64 are open.
     outbounds = [
-      {
-        type = "vless";
-        tag = "exit";
-        server = "${cfg.exit}.mesh.internal";
-        server_port = cfg.port;
-        inherit uuid;
-        domain_resolver = "mesh";
-        bind_interface = "talosmesh0";
-        multiplex = { enabled = true; protocol = "h2mux"; max_connections = 4; min_streams = 16; };
-      }
+      (exitVia "exit" // {
+        multiplex = { enabled = true; protocol = "h2mux"; max_connections = 64; min_streams = 1; };
+      })
+      (exitVia "exit-dns")
       { type = "direct"; tag = "direct"; }
     ];
     route = {
