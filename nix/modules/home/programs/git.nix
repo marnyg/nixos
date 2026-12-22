@@ -161,6 +161,7 @@ in
           # out of the way for hosts that already have a dedicated helper.
           helper = "${pkgs.git-credential-manager}/bin/git-credential-manager";
           credentialStore = "cache";
+          guiPrompt = false; # GCM: prompt in the terminal, works over SSH
           cacheOptions = "--timeout 72000"; # cache store default is 900s
           # Azure DevOps puts the org in the URL path, so credentials must
           # be keyed on the path too or orgs collide. `gcm configure` sets
@@ -188,6 +189,9 @@ in
           config.programs.gh.gitCredentialHelper.hosts);
         push.autoSetupRemote = true;
         core.editor = "nvim";
+        # Empty (not unset) stops git falling back to $SSH_ASKPASS, which NixOS
+        # points at x11-ssh-askpass; prompts then go to the terminal.
+        core.askPass = "";
         pull.rebase = true;
         merge.conflictStyle = "diff3"; # Shows common ancestor for better conflict resolution
       };
