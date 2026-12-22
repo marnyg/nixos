@@ -2118,11 +2118,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1797955034,
-        "narHash": "sha256-6nCaQxHxsXY4faAQCE/LLFp3ubjQczdA6upkg6muThg=",
+        "lastModified": 1797959212,
+        "narHash": "sha256-JuqQ/ZraGLQN0lRVJMCfckdPTfcj0rfiR1sBpejEY7A=",
         "owner": "marnyg",
         "repo": "talos-config",
-        "rev": "c6e47a5b8bc6ccf2ab41c3c6d0e2b282ab38bb7c",
+        "rev": "2af6c3f702d1cdcc3ed647242259da3d3b81e9cc",
         "type": "github"
       },
       "original": {
