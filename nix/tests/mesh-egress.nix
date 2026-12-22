@@ -31,6 +31,7 @@ let
     };
     config.networking.firewall.enable = false;
     config.networking.useDHCP = false;
+    config.environment.systemPackages = [ pkgs.nftables ];
   };
   addr = a: l: { ipv4.addresses = [{ address = a; prefixLength = l; }]; };
 in
@@ -42,8 +43,9 @@ pkgs.testers.runNixOSTest {
       networking.useDHCP = false;
       networking.firewall.enable = false;
       networking.interfaces.eth1 = lib.mkForce (addr "10.10.20.1" 24 // { ipv6.addresses = [{ address = "2001:db8:1::1"; prefixLength = 64; }]; });
-      networking.interfaces.eth2 = lib.mkForce (addr "203.0.113.1" 24);
+      networking.interfaces.eth2 = lib.mkForce (addr "203.0.113.1" 24 // { ipv6.addresses = [{ address = "2001:db8:2::1"; prefixLength = 64; }]; });
       boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+      boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
       services.dnsmasq = {
         enable = true;
         settings = { no-resolv = true; log-queries = true; address = [ "/web.example/203.0.113.5" "/hub.example/203.0.113.9" ]; };
@@ -54,8 +56,11 @@ pkgs.testers.runNixOSTest {
       virtualisation.vlans = [ 2 ];
       networking.useDHCP = false;
       networking.firewall.enable = false;
-      networking.interfaces.eth1 = lib.mkForce (addr "203.0.113.5" 24);
+      networking.interfaces.eth1.ipv4 = lib.mkForce (addr "203.0.113.5" 24).ipv4;
+      networking.interfaces.eth1.ipv6.addresses = [{ address = "2001:db8:2::5"; prefixLength = 64; }];
       networking.defaultGateway = "203.0.113.1";
+      networking.defaultGateway6 = "2001:db8:2::1";
+      systemd.services.sink = { wantedBy = [ "multi-user.target" ]; serviceConfig.ExecStart = "${pkgs.socat}/bin/socat TCP6-LISTEN:7000,fork,reuseaddr /dev/null"; };
       services.nginx.enable = true;
       services.nginx.virtualHosts.default.locations."/".return = "200 $remote_addr";
       services.dnsmasq = { enable = true; settings = { no-resolv = true; address = "/web.example/203.0.113.5"; }; };
@@ -92,6 +97,10 @@ pkgs.testers.runNixOSTest {
         bootstrapDns = "10.10.20.1";
       };
       environment.systemPackages = [ udpAsk ];
+      # A connection that is open before the tunnel is, and keeps talking.
+      systemd.services.chatty = {
+        serviceConfig.ExecStart = "${pkgs.writeShellScript "chatty" "while echo x; do sleep 0.2; done | ${pkgs.socat}/bin/socat -u - \"TCP6:[2001:db8:2::5]:7000\""}";
+      };
       systemd.services.mesh-if = {
         wantedBy = [ "multi-user.target" ];
         after = [ "systemd-resolved.service" ];
@@ -141,6 +150,9 @@ pkgs.testers.runNixOSTest {
     with subtest("off: the router is on the path"):
         assert client.wait_until_succeeds(get).strip() == "10.10.20.50"
 
+    client.wait_until_succeeds("curl -s --max-time 4 'http://[2001:db8:2::5]/'")
+    client.succeed("systemctl start chatty; sleep 1; systemctl is-active chatty")
+
     client.succeed("systemctl start mesh-egress")
     client.wait_until_succeeds("ip link show meshegress0")
     assert client.wait_until_succeeds(get).strip() == "203.0.113.80"
@@ -161,7 +173,13 @@ pkgs.testers.runNixOSTest {
         client.fail("curl -s --max-time 4 http://10.10.20.1/")
         client.fail("curl -s --max-time 4 http://127.0.0.1:18990/")
 
+    with subtest("a crash does not open the gate"):
+        client.succeed("systemctl kill -s KILL mesh-egress; curl -s --max-time 1 http://203.0.113.5/ | grep -v 10.10.20.50 || true")
+        client.succeed("nft list table inet mesh_egress")
+        client.wait_until_succeeds(get, timeout=60)
+
     with subtest("IPv6 does not leak"):
+        client.fail("systemctl is-active chatty")
         client.fail("curl -s --max-time 4 'http://[2001:db8:2::5]/'")
 
     with subtest("fails closed"):

@@ -16,6 +16,12 @@
 # does not start at boot, and it must be off to sign in to a captive
 # portal.
 #
+# Two layers. Routing brings traffic to the tunnel; a firewall table
+# refuses whatever would leave a physical interface anyway. Routing alone
+# is not enough: IPv6 connections opened before the tunnel stay on the
+# route they had (seen 2026-12-22, Firefox). The table outlives a crash of
+# sing-box, so a restart is not a leak; `mesh-egress off` removes it.
+#
 # What stays outside the tunnel:
 #   - irohup, by uid: it carries the tunnel, and a hole punch needs its
 #     own UDP port on the real network.
@@ -23,8 +29,9 @@
 #   - the lookup of the hub's own hostname, which irohup needs before
 #     there is a tunnel to resolve it through.
 #   - VPN daemons that mark their sockets (tailscale, netbird).
-# IPv6 is captured and refused: the exit has none. mDNS and LLMNR, which
-# announce the hostname to the local network, are dropped while it is on.
+#   - DHCP and IPv6 neighbour discovery, to stay on the network at all.
+# IPv6 is captured and refused: the exit has none. The local network,
+# mDNS and LLMNR included, is out of reach while it is on.
 { lib, config, pkgs, ... }:
 with lib;
 let
@@ -109,12 +116,24 @@ let
     };
   };
 
-  # Multicast is link-local, so routing never brings it to the tunnel.
-  quiet = pkgs.writeText "mesh-egress.nft" ''
+  # Physical interfaces have no kind; everything virtual (the two tuns,
+  # other VPNs, containers) does, and what it carries comes back through
+  # here as the packets of whoever carries it.
+  guard = pkgs.writeText "mesh-egress.nft" ''
     table inet mesh_egress {
       chain output {
         type filter hook output priority 0;
-        udp dport { 5353, 5355 } oifname != { "lo", "meshegress0", "talosmesh0" } drop
+        oif lo accept
+        meta oifkind { "tun", "wireguard", "bridge", "veth" } accept
+        meta skuid "${mesh.user}" accept
+        meta mark & 0x00ff0000 == 0x00080000 accept comment "tailscale"
+        meta mark & 0xffffff00 == 0x0001bd00 accept comment "netbird"
+        meta skuid 0 ip daddr ${cfg.bootstrapDns} udp dport 53 accept
+        udp dport { 67, 547 } accept
+        icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert, mld2-listener-report } accept
+        udp dport { 5353, 5355 } drop
+        meta l4proto tcp reject with tcp reset
+        reject
       }
     }
   '';
@@ -122,7 +141,12 @@ let
   cli = pkgs.writeShellScriptBin "mesh-egress" ''
     case "''${1:-status}" in
       on) sudo systemctl start mesh-egress ;;
-      off) sudo systemctl stop mesh-egress; exit ;;
+      off)
+        sudo systemctl stop mesh-egress
+        # Left behind on purpose if sing-box had crashed.
+        sudo ${getExe pkgs.nftables} delete table inet mesh_egress 2>/dev/null
+        exit 0
+        ;;
       status) ;;
       *) echo "usage: mesh-egress [on|off|status]" >&2; exit 2 ;;
     esac
@@ -151,8 +175,11 @@ in
 
     dns = mkOption {
       type = json.type;
-      default = { type = "tls"; server = "1.1.1.1"; };
-      description = "sing-box DNS server used for everything, asked from the exit.";
+      default = { type = "https"; server = "1.1.1.1"; };
+      description = ''
+        sing-box DNS server used for everything, asked from the exit. HTTPS
+        because the house's network refuses port 853 (DNS over TLS).
+      '';
     };
 
     bootstrapDns = mkOption {
@@ -200,9 +227,13 @@ in
           ${getExe pkgs.jq} --argjson uid "$(id -u ${mesh.user})" \
             '.inbounds[0].exclude_uid = [$uid]' ${clientConfig} > "$RUNTIME_DIRECTORY/config.json"
           nft delete table inet mesh_egress 2>/dev/null || true
-          nft -f ${quiet}
+          nft -f ${guard}
         '';
-        postStop = "nft delete table inet mesh_egress 2>/dev/null || true";
+        postStop = ''
+          if [ "$SERVICE_RESULT" = success ]; then
+            nft delete table inet mesh_egress 2>/dev/null || true
+          fi
+        '';
         serviceConfig = {
           ExecStart = "${sing-box} run -c /run/mesh-egress/config.json";
           Restart = "always";
