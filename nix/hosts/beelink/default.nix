@@ -130,7 +130,9 @@
         modules.my.direnv.enable = true;
         modules.my.zellij.enable = false;
         modules.my.tmux.enable = true;
-        # Client only: Rex itself runs on the desktop host (modules.my.rex).
+        # Rex server as the `rex` user service, plus the Rex Rune client
+        # (which attaches to it by default; the desktop's is a saved host).
+        modules.my.rex.enable = true;
         modules.my.rex-rune.enable = true;
         modules.my.firefox.enable = true;
         # Firefox keeps its own NSS store; trust the mesh device root there.
