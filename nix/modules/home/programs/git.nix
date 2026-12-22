@@ -83,7 +83,9 @@ in
     # and crashes on the failure. Git sends --global writes to ~/.gitconfig
     # when that file exists and still reads both, so keep a writable one
     # around for tool-written state. Its values override the ones set here.
-    home.activation.writableGitconfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # Runs first after the write boundary so a failing later step cannot
+    # skip it.
+    home.activation.writableGitconfig = lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
       [ -e "$HOME/.gitconfig" ] || run touch "$HOME/.gitconfig"
     '';
 
