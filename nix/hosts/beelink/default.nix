@@ -114,6 +114,10 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBQT5jLp3sX+tWW3OkxhOoKErVaDMfh/fuP+snI9L7Zz mar@desktop"
   ];
 
+  # Keep mar's user services running with no login session, from boot: the
+  # Rex server (modules.my.rex) and its sessions then outlive a logout.
+  users.users.mar.linger = true;
+
   # User configuration
   my.users.mar = {
     enable = true;
