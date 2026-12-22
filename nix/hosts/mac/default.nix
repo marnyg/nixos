@@ -52,6 +52,9 @@
       # includes services that listen on 127.0.0.1 alone and trust local
       # callers; the mesh grant is their only gate.
       forward.tcp = "127.0.0.1:*";
+      # Reach nixos and beelink without the fly relay when the network
+      # allows it (talos-config ADR-0055).
+      direct = true;
     };
 
     # Key remapping
