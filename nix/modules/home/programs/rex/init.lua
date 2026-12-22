@@ -110,10 +110,15 @@ rex.bind("repeat/ctrl+down", "pane.resize", { amount = 10, direction = "down" })
 -- as tmux-sessionizer (tmux.nix): directories under the roots below, at most
 -- four levels down, that hold a .git or an .envrc. A session belongs to a
 -- project when its label is the directory's name.
+--
+-- ~/disks/[!n]* skips the nas1-transfer automount (and any other disk named
+-- n*), as tmux.nix does: expanding a glob through it triggers a mount attempt
+-- that blocks for seconds when nas1 is unreachable, longer than a client
+-- waits for a key's binding to answer.
 local shell = "com.superlogical.terminal.shell"
 local home = os.getenv("HOME")
 
-local find_projects = [[find "$HOME"/git "$HOME"/disks/*/git* "$HOME"/disks/*/archive "$HOME"/disks/*/etc/nixos -mindepth 1 -maxdepth 4 \( -name .git -prune -o -type f -name .envrc \) -print 2>/dev/null]]
+local find_projects = [[find "$HOME"/git "$HOME"/disks/[!n]*/git* "$HOME"/disks/[!n]*/archive "$HOME"/disks/[!n]*/etc/nixos -mindepth 1 -maxdepth 4 \( -name .git -prune -o -type f -name .envrc \) -print 2>/dev/null]]
 
 local function project_directories()
   -- find exits non-zero when a root doesn't exist on this machine; what it
