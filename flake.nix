@@ -65,6 +65,10 @@
     # Lua that opens it from Rex, rex/tkmp.lua.
     tkmp.url = "github:tfcace/tkmp";
     tkmp.flake = false;
+    # rexboard: attention board for the agent panes on every Rex host (Rust,
+    # built by modules.my.rex). rex/init.lua opens it on ctrl+b b.
+    rexboard.url = "github:vanducng/rexboard";
+    rexboard.flake = false;
 
   };
 

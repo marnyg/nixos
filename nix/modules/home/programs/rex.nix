@@ -11,6 +11,18 @@ let
     cargoLock.lockFile = "${inputs.tkmp}/Cargo.lock";
     meta.mainProgram = "tkmp";
   };
+
+  # Nor has rexboard. It reaches Rex only through the `rex` on PATH.
+  rexboard = pkgs.rustPlatform.buildRustPackage {
+    pname = "rexboard";
+    version = (importTOML "${inputs.rexboard}/Cargo.toml").package.version;
+    src = inputs.rexboard;
+    cargoLock.lockFile = "${inputs.rexboard}/Cargo.lock";
+    # Three of its tests need what the build sandbox lacks: python3 for the
+    # example extensions, and the network for install.sh.
+    doCheck = false;
+    meta.mainProgram = "rexboard";
+  };
 in
 {
   # Upstream home-manager module from the Rex flake. It only declares
@@ -56,6 +68,20 @@ in
         "Rex pane navigation" in projects/nixvim/nixvim.nix for Neovim's.
       '';
     };
+
+    rexboard.enable = mkOption {
+      type = types.bool;
+      default = pkgs.stdenv.hostPlatform.isLinux;
+      defaultText = literalExpression "pkgs.stdenv.hostPlatform.isLinux";
+      description = ''
+        Install rexboard (github:vanducng/rexboard), the attention board for
+        the agent panes on every Rex host. `./rex/init.lua` opens it in a
+        floating pane on ctrl+b b. It is pinned as a flake input and built
+        here; `nix flake update rexboard` updates it.
+
+        Off by default on macOS, where it is installed outside nix.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -82,8 +108,10 @@ in
       }
     '';
 
-    home.packages = [ tkmp ] ++ optional cfg.neorex.enable
-      inputs.neorex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    home.packages = [ tkmp ]
+      ++ optional cfg.neorex.enable
+      inputs.neorex.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ++ optional cfg.rexboard.enable rexboard;
 
     # Long-running personal server. Linux only: upstream asserts on macOS,
     # where the Rex app runs the server.

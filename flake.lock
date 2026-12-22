@@ -1925,6 +1925,22 @@
         "type": "github"
       }
     },
+    "rexboard": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797520397,
+        "narHash": "sha256-vFgpTaZB1zpBgfcoplGe6uoy9JdqSssHV0t/ci8y41E=",
+        "owner": "vanducng",
+        "repo": "rexboard",
+        "rev": "cf17e7d776e607b738a9416a27b96ea9468974ec",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vanducng",
+        "repo": "rexboard",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
@@ -1946,6 +1962,7 @@
         "rex": "rex",
         "rex-fzf-url": "rex-fzf-url",
         "rex-rune": "rex-rune",
+        "rexboard": "rexboard",
         "talos-config": "talos-config",
         "tkmp": "tkmp",
         "treefmt-nix": "treefmt-nix_6"
