@@ -101,6 +101,18 @@ in
       '';
     };
 
+    direct = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Offer peers this device's public IPv4 address, as the hub sees it,
+        so remote paths can hole-punch instead of staying on the fly relay
+        (talos-config ADR-0055). Both ends need it; where a NAT does not
+        allow it the relay carries the path as before. Every mesh member
+        can read the address.
+      '';
+    };
+
     stateRoot = mkOption {
       type = types.str;
       default = "/var/lib/talos-mesh";
@@ -146,7 +158,7 @@ in
       # ip(8) for the tun/route, resolvectl for the zone.
       path = [ pkgs.iproute2 config.systemd.package ];
       serviceConfig = {
-        ExecStart = "${irohup} -tun ${common} -user ${cfg.user} ${forwards}";
+        ExecStart = "${irohup} -tun ${common} -user ${cfg.user} ${optionalString cfg.direct "-direct "}${forwards}";
         # Starts as root by design (fgr): the tun, the route and the
         # resolved zone are its only privileged acts, then it setuids.
         User = "root";

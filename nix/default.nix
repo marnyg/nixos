@@ -24,6 +24,7 @@
     ./flake-modules/home-manager.nix
     ./flake-modules/devshells.nix
     ./flake-modules/packages.nix
+    ./flake-modules/checks.nix
     ./flake-modules/darwin-rebuild.nix
     ./flake-modules/windows-vm.nix
 

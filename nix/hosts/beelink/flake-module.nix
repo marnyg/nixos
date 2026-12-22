@@ -15,6 +15,7 @@
       self.nixosModules.service-syncthing
       self.nixosModules.service-netbird
       self.nixosModules.service-talos-mesh
+      self.nixosModules.service-mesh-egress
 
       # External inputs
       inputs.agenix.nixosModules.age

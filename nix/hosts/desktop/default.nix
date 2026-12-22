@@ -180,10 +180,15 @@
     # the mesh grant is their only gate. "198.18.0.1:*" (the tun's own
     # address) offers just what listens on all interfaces instead.
     forward.tcp = "127.0.0.1:*";
+    # Remote devices reach the exit below without the fly relay in between.
+    direct = true;
     # The daemon's device root (ADR-0033), copied out of
     # /var/lib/talos-mesh/nixos.iroh/tls/ca.crt: https://*.gw.mesh.internal.
     caCert = ./talos-mesh-ca.crt;
   };
+
+  # The way out for the owner's devices on other people's networks.
+  modules.nixos.services.mesh-egress.serve = true;
 
   # User configuration
   my.users.mar = {

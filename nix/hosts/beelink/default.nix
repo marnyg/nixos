@@ -103,10 +103,14 @@
     # Serve the local sshd as the ssh facet (talos-config ADR-0038):
     # `ssh beelink.mesh.internal` from an admin device.
     forward.ssh = "127.0.0.1:22";
+    direct = true;
     # The daemon's device root (ADR-0033), copied out of
     # /var/lib/talos-mesh/beelink.iroh/tls/ca.crt: https://*.gw.mesh.internal.
     caCert = ./talos-mesh-ca.crt;
   };
+
+  # `mesh-egress on`: all internet traffic out through the desktop at home.
+  modules.nixos.services.mesh-egress.enable = true;
 
   # Admin access from the desktop (mar@nixos), in addition to the keys in
   # users/mar/system.nix.
