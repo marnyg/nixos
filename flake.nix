@@ -38,6 +38,12 @@
     # one known to build.
     talos-config.url = "github:marnyg/talos-config";
 
+    # Rex Rune: unofficial native Linux client for Rex (Rust, built from
+    # source). Own nixpkgs on purpose: upstream says its build needs a newer
+    # Rust and Zig than a system pin may have. Follows master; `nix flake
+    # update rex-rune` moves to the newest commit.
+    rex-rune.url = "github:shuv1337/rex-rune";
+
     # Rex (superlogical's multiplexer): prebuilt, unfree binary flake. Preview
     # channel because no stable release exists yet (stable.tar.gz is a 404).
     # flake.lock pins the immutable per-release URL; `nix flake update rex`

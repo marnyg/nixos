@@ -130,6 +130,8 @@
         modules.my.direnv.enable = true;
         modules.my.zellij.enable = false;
         modules.my.tmux.enable = true;
+        # Client only: Rex itself runs on the desktop host (modules.my.rex).
+        modules.my.rex-rune.enable = true;
         modules.my.firefox.enable = true;
         # Firefox keeps its own NSS store; trust the mesh device root there.
         programs.firefox.policies.Certificates.Install = [ "${./talos-mesh-ca.crt}" ];
