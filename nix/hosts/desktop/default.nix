@@ -185,6 +185,10 @@
     caCert = ./talos-mesh-ca.crt;
   };
 
+  # Keep mar's user services running with no login session, from boot: the
+  # Rex server (modules.my.rex) and its sessions then outlive a logout.
+  users.users.mar.linger = true;
+
   # User configuration
   my.users.mar = {
     enable = true;
