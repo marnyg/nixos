@@ -149,6 +149,22 @@ let
     };
   };
 
+  # Opus/Sonnet 5.x differ from Fable in two catalog fields: no
+  # temperature support, and an explicit thinking-level map without
+  # `off`/`minimal`. Mirrors the catalog's claude-{opus,sonnet}-5-5.
+  opusSonnetCommon = fableCommon // {
+    compat = fableCommon.compat // { supportsTemperature = false; };
+    thinkingLevelMap = {
+      off = null;
+      minimal = null;
+      low = "low";
+      medium = "medium";
+      high = "high";
+      xhigh = "xhigh";
+      max = "max";
+    };
+  };
+
   models = {
     providers.anthropic.models = [
       (fableCommon // {
@@ -178,6 +194,28 @@ let
           output = 0;
           cacheRead = 0;
           cacheWrite = 0;
+        };
+      })
+      # Costs for 5.6 match OpenRouter's catalog entries
+      # (anthropic/claude-{opus,sonnet}-5.6), same as their 5.5 siblings.
+      (opusSonnetCommon // {
+        id = "claude-opus-5-6";
+        name = "Claude Opus 5.6";
+        cost = {
+          input = 4;
+          output = 20;
+          cacheRead = 0.2;
+          cacheWrite = 5;
+        };
+      })
+      (opusSonnetCommon // {
+        id = "claude-sonnet-5-6";
+        name = "Claude Sonnet 5.6";
+        cost = {
+          input = 2;
+          output = 10;
+          cacheRead = 0.1;
+          cacheWrite = 2.5;
         };
       })
     ];
