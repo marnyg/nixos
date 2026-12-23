@@ -1,5 +1,5 @@
 # Standalone Home Manager configurations
-{ inputs, lib, ... }:
+{ inputs, ... }:
 
 let
   # Helper to create home-manager configuration
@@ -8,8 +8,10 @@ let
       inherit pkgs;
       extraSpecialArgs = { inherit inputs; };
       modules = [
-        # Import all home modules
-        { imports = lib.attrValues (import ../modules/home { inherit inputs; }); }
+        # All home modules, from the list the hosts use
+        inputs.self.homeManagerModules.default
+        # They read config.age; nix/users/mar/home.nix imports this for the hosts
+        inputs.agenix.homeManagerModules.default
 
         # Basic configuration
         {
@@ -29,7 +31,7 @@ in
   flake.homeConfigurations = {
     "mar@standalone" = homeManagerFor inputs.nixpkgs.legacyPackages.x86_64-linux "mar" [
       {
-        modules = {
+        modules.my = {
           sharedDefaults.enable = true;
           nixvim.enable = true;
           fish.enable = true;
@@ -37,7 +39,7 @@ in
           direnv.enable = true;
           tmux.enable = true;
           myPackages.enable = true;
-          secrets.enable = false; # Disabled for standalone config without agenix
+          secrets.enable = false; # No secrets: nothing here to decrypt them with
         };
       }
     ];
