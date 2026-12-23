@@ -22,11 +22,6 @@
     slack
     prusa-slicer
     cifs-utils # mount.cifs for the nas1 share below
-    # The upstream release the default overlay pins (nix/overlays/ladybird),
-    # compiled here: about 20 minutes per new pin. Not programs.ladybird,
-    # which also turns on fonts.fontDir and with it a local xwayland build;
-    # this release finds its fonts through fontconfig.
-    ladybird
   ];
 
   # nas1's `transfer` SMB share, same as on the desktop host (talos-config

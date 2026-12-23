@@ -1,4 +1,5 @@
-# Ladybird browser (upstream prebuilt release, see overlays/ladybird-bin), with
+# Ladybird browser at the upstream release (on macOS the prebuilt bundle,
+# overlays/ladybird-bin; on Linux built from source, overlays/ladybird), with
 # WebExtensions loaded declaratively and, on a Platform-SSO-enrolled Mac,
 # Microsoft Entra device SSO (see overlays/ladybird-entra-sso).
 #
@@ -87,9 +88,15 @@ in
 
     package = mkOption {
       type = types.package;
-      default = pkgs.ladybird-bin;
-      defaultText = literalExpression "pkgs.ladybird-bin";
-      description = "The Ladybird package.";
+      default = if isDarwin then pkgs.ladybird-bin else pkgs.ladybird;
+      defaultText = literalExpression
+        "if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ladybird-bin else pkgs.ladybird";
+      description = ''
+        The Ladybird package. On macOS the prebuilt release, whose bundle is
+        signed and notarized. On Linux the build from source, which also puts
+        ladybird-driver on PATH; pkgs.ladybird-bin (the AppImage) works there
+        too and compiles nothing, but exposes `ladybird` alone.
+      '';
     };
 
     extensions = mkOption {
