@@ -56,18 +56,14 @@
 
   # Apply overlays to nixpkgs per system
   perSystem = { system, ... }: {
-    # Make overlays available in perSystem context
+    # The same overlays the hosts apply, so that the flake's packages and dev
+    # shells see the package set a host does
     _module.args.pkgs = import inputs.nixpkgs {
       inherit system;
       config.allowUnfree = true;
       overlays = [
         inputs.nur.overlays.default
-        (final: prev: {
-          mcphub-nvim = inputs.mcphub-nvim.packages.${final.stdenv.hostPlatform.system}.default or null;
-          mcphub = inputs.mcphub.packages.${final.stdenv.hostPlatform.system}.default or null;
-          # Replace neovim with nixvim globally
-          neovim = inputs.self.packages.${final.stdenv.hostPlatform.system}.nixvim or prev.neovim;
-        })
+        inputs.self.overlays.default
       ];
     };
   };

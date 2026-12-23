@@ -15,8 +15,8 @@
 # The cost: nixpkgs' build comes from cache.nixos.org, this one compiles here.
 #
 # Evaluates to nixpkgs' own package wherever it is not the older one, and on
-# macOS, where this build is untested. Delete this directory and its two
-# callers (flake-modules/overlays.nix and packages.nix) once nixpkgs keeps up.
+# macOS, where this build is untested. Delete this directory and its entry in
+# flake-modules/overlays.nix once nixpkgs keeps up.
 { lib
 , stdenv
 , ladybird

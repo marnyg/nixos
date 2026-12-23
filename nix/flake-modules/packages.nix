@@ -1,4 +1,4 @@
-# Packages and overlays flake module
+# Packages flake module
 { inputs, ... }:
 
 {
@@ -15,10 +15,10 @@
       cp -r ${../../nix/modules/home}/* $out/
     '';
 
-    # Ladybird at the newest upstream release (see overlay dir), for
+    # Ladybird at the newest upstream release (see overlays.nix), for
     # `nix shell .#ladybird`; `nix shell nixpkgs#ladybird` gets nixpkgs' older
-    # snapshot. The same derivation as pkgs.ladybird on the hosts.
-    packages.ladybird = pkgs.callPackage ../overlays/ladybird { };
+    # snapshot.
+    packages.ladybird = pkgs.ladybird;
 
     # Formatter configuration
     treefmt.config = {
