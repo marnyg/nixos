@@ -66,6 +66,7 @@ in
 
     # Optional features
     qutebrowser.enable = lib.mkDefault false;
+    ladybird.enable = lib.mkDefault true;
     spotifyd.enable = lib.mkDefault false;
   };
 

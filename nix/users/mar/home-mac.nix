@@ -21,6 +21,10 @@
     # Rex app (installed outside nix): key bindings + neorex.
     rex.enable = true;
 
+    # Entra sign-in in Ladybird with this Mac's Intune / Platform SSO device
+    # registration (extension + native host, overlays/ladybird-entra-sso).
+    ladybird.entraSso.enable = true;
+
     # Ovis over the mesh without a pairing code: mesh membership (admins, via
     # this Mac's services.talos-mesh forward.tcp = "127.0.0.1:*") is the
     # sign-in. Opened as http://marius-mac.mesh.internal:7318 from another

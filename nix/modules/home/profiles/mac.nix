@@ -11,6 +11,7 @@
 
     # Enable macOS-compatible programs
     firefox.enable = lib.mkDefault true;
+    ladybird.enable = lib.mkDefault true;
     kitty.enable = lib.mkDefault false; # Disabled - build fails on Darwin, using Ghostty instead
     ghostty.enable = lib.mkDefault true;
     ghostty.fontsize = lib.mkDefault 14;

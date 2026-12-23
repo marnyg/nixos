@@ -36,6 +36,7 @@
           ./programs/ghostty.nix
           ./programs/kitty.nix
           ./programs/firefox.nix
+          ./programs/ladybird.nix
           ./programs/qutebrowser.nix
           ./programs/lf.nix
           ./programs/ca-bundle.nix

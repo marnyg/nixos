@@ -22,6 +22,7 @@ let
 
     # Browsers
     firefox = ./programs/firefox.nix;
+    ladybird = ./programs/ladybird.nix;
     qutebrowser = ./programs/qutebrowser.nix;
 
     # File managers

@@ -13,6 +13,14 @@
       # Browser inside the terminal (prebuilt upstream release, see overlay dir)
       terminal-browser = final.callPackage ../overlays/terminal-browser { };
 
+      # Ladybird browser (prebuilt upstream release, see overlay dir). Named
+      # -bin so that nixpkgs' from-source `ladybird` stays what it is.
+      ladybird-bin = final.callPackage ../overlays/ladybird { };
+
+      # Entra device SSO for Ladybird on macOS: extension + native host
+      # (see overlay dir)
+      ladybird-entra-sso = final.callPackage ../overlays/ladybird-entra-sso { };
+
       # MCP server for driving a PC through a JetKVM (see overlay dir)
       jetkvm-mcp = final.callPackage ../overlays/jetkvm-mcp { };
 
