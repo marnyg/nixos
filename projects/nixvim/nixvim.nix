@@ -265,8 +265,14 @@
         settings = {
           provider = "openai_compatible";
           # provider = "openai_fim_compatible";
-          n_completions = 10;
-          request_timeout = 2.5;
+          # The chat model only ever returns one candidate anyway.
+          n_completions = 1;
+          # Measured 0.8-2.7s per request; a timeout fails silently.
+          request_timeout = 4;
+          # Throttle drops requests instead of deferring them, so stopping
+          # inside the window leaves the final text without a request.
+          # Debounce (default 400ms) is enough on its own.
+          throttle = 0;
           # throttle = 1500; # -- Increase to reduce costs and avoid rate limits
           # debounce = 600; #-- Increase to reduce costs and avoid rate limits
           provider_options = {
@@ -301,8 +307,8 @@
 
               name = "Openrouter";
               optional = {
-                max_tokens = 1000;
-                max_output_tokens = 1000;
+                max_tokens = 200;
+                max_output_tokens = 200;
                 #top_p = 0.9;
                 # provider = {
                 #   #-- Prioritize throughput for faster completion
@@ -312,9 +318,12 @@
               };
             };
           };
-          context_window = 16000 * 5;
+          context_window = 12000;
 
           virtualtext = {
+            # Otherwise ghost text is skipped whenever the cmp menu is open,
+            # which is most of the time while typing a word.
+            show_on_completion_menu = true;
             auto_trigger_ft = [ ];
             keymap = {
               #TODO: change to not use alt
