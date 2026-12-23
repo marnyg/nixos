@@ -237,8 +237,9 @@ let
   # Default append-system-prompt. Captures personal operating
   # preferences: broken-window surfacing, beads-based persistent
   # task tracking (`bd`, repo-scoped, installed via the developer
-  # profile), and swarm sessions (herdr as agent runtime, discovered
-  # via `herdr --skill`, with beads as the shared task board).
+  # profile), and multi-agent work (rex as the runtime, discovered via
+  # `rex skill show`; the agent picks the topology, within a few fixed
+  # constraints, and beads is not the coordination channel).
   # Taskwarrior remains installed only as the legacy system
   # for lazy per-repo migration — see the migration subsection below.
   defaultAppendSystemPrompt = ''
@@ -417,27 +418,42 @@ let
     - Leave `.beads/` internals alone: no manual edits to its files, no
       git operations on its behalf beyond what `bd` itself does.
 
-    ## Swarm work sessions (herdr + beads)
+    ## Multi-agent work (rex)
 
-    A "swarm" session is one where you orchestrate several agents in
-    parallel (the user asks for a swarm, to fan work out, or to run
-    sub-agents side by side). herdr (agent multiplexer) is the runtime;
-    beads is the shared task board. The recipe is three skills: load
-    `swarm-prep` to groom beads into a plan + per-worker briefs (research
-    once, cheap model OK), `swarm-run` to orchestrate, and workers load
-    `swarm-worker`. Non-negotiables even without the skills:
+    Work alone by default. Bring in other agents when it pays for
+    itself: independent pieces that can run in parallel, a second
+    opinion worth its tokens (review, competing approaches), or
+    exploration that would otherwise flood your own context. The same
+    holds when the user asks for a swarm, to fan work out, or for
+    sub-agents: they have decided that there are several agents, and
+    you decide the shape.
 
-    - Only control herdr when `HERDR_ENV=1`. Run `herdr --skill` first
-      and discover CLI syntax from it; never from memory.
-    - One fresh agent session per task, retired at DONE. Never hand a
-      worker a second task: context is resent every turn, so a reused
-      session's token cost grows super-linearly.
-    - Each worker gets its own worktree + `swarm/<name>` branch + a
-      written brief file that names its bead id. Workers claim with
-      `bd update <id> --claim --actor <name>`; only the orchestrator
-      merges to main and closes beads (after user confirmation).
-    - Present the wave plan and get a go before creating anything; ask
-      before removing herdr workspaces/worktrees you did not create.
+    There is no fixed recipe. Pick the topology that fits the problem
+    (parallel workers, scouts feeding one implementer, an implementer
+    plus a reviewer, a pipeline, something else) and say which one and
+    why in a line or two. These constraints hold for any shape:
+
+    - rex (the multiplexer) is the runtime. Only drive it when
+      `REX_BLOCK` is set. Read `rex skill show` before the first
+      command, and `rex COMMAND --help` as needed; take CLI syntax
+      from there, never from memory.
+    - Propose before spawning: which agents, what each one does, and
+      roughly what it costs. Wait for a go.
+    - One fresh agent per brief, retired once it has reported. Never
+      hand an agent a second task: context is resent every turn, so a
+      reused session's token cost grows super-linearly.
+    - Each agent gets a written brief file: goal, scope, what to
+      report, and what not to touch. It reports in a file or in its
+      pane. The brief and the report are the whole coordination
+      channel. Beads stays your own memory (section above); the agents
+      you spawn do not read or write it.
+    - Agents that write in parallel each get their own git worktree
+      and branch. Read-only agents share the checkout. Only you
+      integrate their work, push, and close issues.
+    - Start agents in the background, without taking the user's focus.
+    - Once results are integrated, remove the panes, worktrees, and
+      branches you created. Ask before removing anything you did not
+      create.
   '';
 in
 {
