@@ -9,6 +9,15 @@
 # (ASAuthorizationSingleSignOnProvider, operation `get_sso_cookies`) and attach
 # them to the request.
 #
+# Status: does not sign in. Company Portal's SSO extension (seen with
+# 5.2611.30) checks the code-signing Team ID of whoever asks for
+# `get_sso_cookies` against a built-in list (Microsoft, Mozilla, Google, ...)
+# and answers this ad-hoc signed host with "the teamId  is not allowed"
+# (MSALErrorDomain -50000, internal -42008). The Ladybird half works: with a
+# stand-in host the headers land on navigations, redirects and form posts.
+# Kept for the day Microsoft lists Ladybird or IT can allow-list a
+# Developer-ID-signed host; off in users/mar/home-mac.nix until then.
+#
 # Outputs:
 #   bin/ladybird-entra-sso-host                         the native host
 #   lib/mozilla/native-messaging-hosts/<name>.json      its manifest

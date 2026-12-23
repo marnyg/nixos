@@ -74,6 +74,22 @@ static NSDictionary *Failure(NSString *error) {
   return @{@"ok" : @NO, @"error" : error};
 }
 
+// The SSO extension's own reason sits in the underlying error (the outer one
+// is only "AuthorizationError -6000"); Microsoft's broker puts its text under
+// MSALErrorDescriptionKey.
+static NSString *Describe(NSError *error) {
+  NSMutableArray<NSString *> *parts = [NSMutableArray array];
+  NSError *current = error;
+  while (current != nil && parts.count < 4) {
+    id detail = current.userInfo[@"MSALErrorDescriptionKey"];
+    if (![detail isKindOfClass:[NSString class]]) detail = current.localizedDescription;
+    [parts addObject:[NSString stringWithFormat:@"%@ %ld: %@", current.domain, (long)current.code, detail]];
+    id underlying = current.userInfo[NSUnderlyingErrorKey];
+    current = [underlying isKindOfClass:[NSError class]] ? underlying : nil;
+  }
+  return [parts componentsJoinedByString:@" <- "];
+}
+
 #pragma mark - SSO request
 
 static ASAuthorizationSingleSignOnProvider *Provider(void) {
@@ -178,8 +194,7 @@ static BOOL IsAllowedURL(NSString *urlString) {
 }
 
 - (void)authorizationController:(ASAuthorizationController *)controller didCompleteWithError:(NSError *)error {
-  [self finish:Failure([NSString stringWithFormat:@"%@ (%@ %ld)", error.localizedDescription, error.domain,
-                                                  (long)error.code])];
+  [self finish:Failure(Describe(error))];
 }
 
 @end

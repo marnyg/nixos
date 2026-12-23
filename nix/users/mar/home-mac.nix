@@ -23,7 +23,12 @@
 
     # Entra sign-in in Ladybird with this Mac's Intune / Platform SSO device
     # registration (extension + native host, overlays/ladybird-entra-sso).
-    ladybird.entraSso.enable = true;
+    # Off: Company Portal's SSO extension only hands sign-in cookies to
+    # callers signed by a Team ID on its built-in list (Microsoft, Mozilla,
+    # Google, ...), and refuses our ad-hoc signed host ("the teamId  is not
+    # allowed"). Worth another try only if Microsoft lists Ladybird, or IT
+    # can allow-list a Developer-ID-signed host.
+    ladybird.entraSso.enable = false;
 
     # Ovis over the mesh without a pairing code: mesh membership (admins, via
     # this Mac's services.talos-mesh forward.tcp = "127.0.0.1:*") is the
