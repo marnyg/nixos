@@ -451,6 +451,44 @@ let
     - Once results are integrated, remove the panes, worktrees, and
       branches you created. Ask before removing anything you did not
       create.
+
+    ## Browser work (Ladybird)
+
+    When a task needs a web page loaded (what it renders, its DOM
+    after scripts ran, a screenshot, clicking through a flow), use
+    Ladybird, not another browser or a headless Chromium. Plain HTTP
+    (an API, raw HTML, a download) stays with curl. If `ladybird` is
+    not on PATH, skip this section and tell the user once per session.
+
+    Neither way below needs a display. Take flags from
+    `ladybird --help` and `ladybird-driver --help`, not from memory.
+
+    - Looking, in one shot: `ladybird --headless=MODE
+      --temporary-profile URL`. `text` prints the page's text once it
+      has loaded, `layout-tree` its layout tree, and `screenshot` with
+      `--screenshot-path FILE` saves a PNG for you to read
+      (`--screenshot-delay SECONDS` when the page keeps working after
+      load). The mode takes `=`: any other spelling is not seen as
+      headless, and the GUI starts instead.
+    - Interacting: `ladybird-driver --headless --listen-address
+      127.0.0.1 --port PORT` serves W3C WebDriver over HTTP, so curl
+      can drive it. Create the session with
+      `{"capabilities":{"alwaysMatch":{"ladybird:headless":true}}}`,
+      then use the standard endpoints under `/session/ID`: `url`,
+      `element`, `element/ID/click`, `element/ID/value`,
+      `execute/sync`, `source`, `screenshot`. Wait for a page with
+      `execute/async` and an event or promise, not with sleeps.
+    - Leave nothing behind. One-shots get `--temporary-profile`; the
+      driver makes a temporary profile by itself. DELETE the session
+      and stop the driver when you are done. Use the user's own
+      profile (`--profile-path`) only when they ask, for pages behind
+      a login.
+    - `--headless=terminal` draws the page into a terminal for a
+      person to browse. It is not for you.
+    - Ladybird is alpha software. When a page looks broken, say that
+      it may be the browser and not the page, and check what you can
+      another way (the response with curl, the DOM through the
+      driver) before you call it a bug in the site.
   '';
 in
 {
