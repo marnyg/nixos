@@ -24,10 +24,6 @@ let
 
 in
 {
-  # Removed perSystem packages as home-manager configurations 
-  # are better accessed through homeConfigurations attribute
-
-  # Also provide flake-level configurations for backward compatibility
   flake.homeConfigurations = {
     "mar@standalone" = homeManagerFor inputs.nixpkgs.legacyPackages.x86_64-linux "mar" [
       {
