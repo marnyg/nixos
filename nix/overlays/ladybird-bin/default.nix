@@ -1,6 +1,8 @@
-# Ladybird browser, packaged from the upstream prebuilt releases (nixpkgs'
-# `ladybird` lags far behind, and a from-source build is a multi-hour
-# C++/Rust job). Versions, URLs and sha256s come from
+# Ladybird browser, packaged from the upstream prebuilt releases: nothing to
+# compile, and on macOS the bundle keeps upstream's signature and
+# notarization. (The same release built from source is ../ladybird, Linux
+# only: about 20 minutes on beelink per new version.) Versions, URLs and
+# sha256s come from
 # https://download.ladybird.org/releases.json -- to bump, change `version`
 # and the three hashes (`nix hash convert --hash-algo sha256 --to sri <hex>`).
 #
@@ -14,9 +16,10 @@
 , makeWrapper
 }:
 
-# NB: only the macOS half has been built and run. The Linux half evaluates,
-# and its hashes and the paths it installs were checked against the x86_64
-# AppImage, but it has not been built or started on a Linux machine yet.
+# NB: built and run on aarch64-darwin. On x86_64-linux it was built on
+# beelink and rendered a page with --headless=text; no window was opened.
+# The aarch64-linux half evaluates and has not been built. On Linux only
+# `ladybird` is exposed, not the ladybird-driver the AppImage also carries.
 
 let
   pname = "ladybird";
