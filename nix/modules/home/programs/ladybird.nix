@@ -1,4 +1,4 @@
-# Ladybird browser (upstream prebuilt release, see overlays/ladybird), with
+# Ladybird browser (upstream prebuilt release, see overlays/ladybird-bin), with
 # WebExtensions loaded declaratively and, on a Platform-SSO-enrolled Mac,
 # Microsoft Entra device SSO (see overlays/ladybird-entra-sso).
 #

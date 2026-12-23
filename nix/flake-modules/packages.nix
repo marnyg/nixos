@@ -15,6 +15,11 @@
       cp -r ${../../nix/modules/home}/* $out/
     '';
 
+    # Ladybird at the newest upstream release (see overlay dir), for
+    # `nix shell .#ladybird`; `nix shell nixpkgs#ladybird` gets nixpkgs' older
+    # snapshot. The same derivation as pkgs.ladybird on the hosts.
+    packages.ladybird = pkgs.callPackage ../overlays/ladybird { };
+
     # Formatter configuration
     treefmt.config = {
       projectRootFile = "flake.nix";

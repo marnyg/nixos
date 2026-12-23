@@ -14,8 +14,8 @@
       terminal-browser = final.callPackage ../overlays/terminal-browser { };
 
       # Ladybird browser (prebuilt upstream release, see overlay dir). Named
-      # -bin so that nixpkgs' from-source `ladybird` stays what it is.
-      ladybird-bin = final.callPackage ../overlays/ladybird { };
+      # -bin beside the from-source `ladybird` further down.
+      ladybird-bin = final.callPackage ../overlays/ladybird-bin { };
 
       # Entra device SSO for Ladybird on macOS: extension + native host
       # (see overlay dir)
@@ -23,6 +23,10 @@
 
       # MCP server for driving a PC through a JetKVM (see overlay dir)
       jetkvm-mcp = final.callPackage ../overlays/jetkvm-mcp { };
+
+      # Ladybird at the newest upstream release rather than nixpkgs' older
+      # snapshot, for as long as nixpkgs' is the older one (see overlay dir)
+      ladybird = final.callPackage ../overlays/ladybird { inherit (prev) ladybird; };
 
       # Replace neovim with nixvim globally
       neovim = inputs.self.packages.${final.stdenv.hostPlatform.system}.nixvim or prev.neovim;
