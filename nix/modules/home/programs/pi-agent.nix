@@ -485,10 +485,6 @@ let
       a login.
     - `--headless=terminal` draws the page into a terminal for a
       person to browse. It is not for you.
-    - Ladybird is alpha software. When a page looks broken, say that
-      it may be the browser and not the page, and check what you can
-      another way (the response with curl, the DOM through the
-      driver) before you call it a bug in the site.
   '';
 in
 {
